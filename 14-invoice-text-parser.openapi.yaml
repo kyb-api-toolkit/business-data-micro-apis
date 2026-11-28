@@ -1,0 +1,37 @@
+openapi: 3.0.3
+info:
+  title: Invoice Text-to-JSON Parser API
+  version: 0.1.0
+  description: Pulls invoice number, dates, VAT number, currency, subtotal, tax and total out of raw English invoice text with fixed rules (no AI model). Missing fields come back as null and are listed. Check totals before relying on them.
+paths:
+  /parse:
+    post:
+      summary: Parse invoice text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [text], properties: {text: {type: string, maxLength: 20000}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fields:
+                    type: object
+                    properties:
+                      invoice_number: {type: string, nullable: true}
+                      invoice_date: {type: string, format: date, nullable: true}
+                      due_date: {type: string, format: date, nullable: true}
+                      vat_number: {type: string, nullable: true}
+                      currency: {type: string, nullable: true}
+                      subtotal: {type: number, nullable: true}
+                      tax_amount: {type: number, nullable: true}
+                      tax_rate_percent: {type: number, nullable: true}
+                      total: {type: number, nullable: true}
+                  missing_fields: {type: array, items: {type: string}}
+                  warnings: {type: array, items: {type: string}}
+        '400': {description: Bad input}

@@ -1,0 +1,16 @@
+import { classifyEmail as e, classifyDomain as d } from './business-email-classifier.js';
+import assert from 'node:assert/strict';
+let n = 0; const ok = (a, b, m) => { assert.equal(a, b, m); n++; };
+ok(e('Jane.Doe@Gmail.com').type, 'free_provider'); ok(e('jane@gmail.com').is_business, false);
+ok(e('sales@acme-widgets.co.uk').type, 'business'); ok(e('sales@acme-widgets.co.uk').is_role_account, true);
+ok(e('jane@acme-widgets.co.uk').is_role_account, false);
+ok(e('x@mailinator.com').type, 'disposable');
+ok(e('jane@mail.yahoo.co.uk').type, 'free_provider');
+ok(e('not-an-email').valid_syntax, false); ok(e('a..b@x.com').valid_syntax, false); ok(e('a@b').valid_syntax, false);
+ok(e('info+test@harbourlaw.com').is_role_account, true);
+ok(d('https://www.harbour-law.co.uk/contact').domain, 'harbour-law.co.uk');
+ok(d('harbour-law.co.uk').category_hint, 'legal');
+ok(d('zzqx.com').category_hint, null);
+ok(d('bad_domain').valid, false);
+ok(d('blog.acme.co.uk').registrable_domain, 'acme.co.uk');
+console.log('email-classifier: ' + n + ' checks passed');

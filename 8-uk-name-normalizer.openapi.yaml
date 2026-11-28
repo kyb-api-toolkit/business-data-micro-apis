@@ -1,0 +1,47 @@
+openapi: 3.0.3
+info:
+  title: UK Company Name Normalizer API
+  version: 0.1.0
+  description: Removes UK legal suffixes (Ltd, Limited, PLC, LLP, LP, CIC, CIO, Welsh forms), standardises case, punctuation and "&", and returns a matching key. Pure string rules, no register lookup.
+paths:
+  /normalize:
+    get:
+      summary: Normalize one name
+      parameters:
+        - {name: name, in: query, required: true, schema: {type: string, maxLength: 300}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Result'}}}}
+        '400': {description: Bad input}
+    post:
+      summary: Normalize one name (JSON body)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [name], properties: {name: {type: string}, drop_the: {type: boolean, default: true}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Result'}}}}
+        '400': {description: Bad input}
+  /normalize/batch:
+    post:
+      summary: Normalize up to 100 names
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [names], properties: {names: {type: array, minItems: 1, maxItems: 100, items: {type: string}}, drop_the: {type: boolean}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: object, properties: {results: {type: array, items: {$ref: '#/components/schemas/Result'}}}}}}}
+        '400': {description: Bad input}
+components:
+  schemas:
+    Result:
+      type: object
+      properties:
+        input: {type: string}
+        normalized: {type: string, example: ACME WIDGETS}
+        legal_suffix: {type: string, nullable: true, example: LTD}
+        canonical_key: {type: string, example: acmewidgets}
+        tokens: {type: array, items: {type: string}}
+        dropped_leading_the: {type: boolean}
+        error: {type: string}
