@@ -74,7 +74,7 @@ export function parseInvoice(text) {
   const due = findDate(text, ['due date', 'payment due', 'due by', 'due on', 'due']);
   const total = findAmount(text, 'grand total|total due|amount due|balance due|total amount|invoice total|total');
   const subtotal = findAmount(text, 'sub-?total|net amount|total excl(?:uding)?\\.? vat|net total');
-  const tax = findAmount(text, 'vat(?:\\s*@?\\s*\\d+(?:\\.\\d+)?%)?|tax|sales tax|gst');
+  const tax = findAmount(text, 'vat(?!\\s*(?:no|number|reg|registration|id)\\b)(?:\\s*@?\\s*\\d+(?:\\.\\d+)?%)?|tax|sales tax|gst');
   const rate = /(?:vat|tax|gst)\s*(?:@|\()?\s*(\d{1,2}(?:\.\d+)?)\s*%/i.exec(text);
   let currency = (total && total.currency) || (subtotal && subtotal.currency) || (tax && tax.currency) || null;
   if (!currency) { const c = /([£$€])|\b(GBP|USD|EUR|CAD|AUD|CHF|EGP|AED|SAR)\b/.exec(text); if (c) currency = CUR[c[1] || c[2]]; }
