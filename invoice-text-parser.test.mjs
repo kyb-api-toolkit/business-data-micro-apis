@@ -32,4 +32,6 @@ r = p(s4); assert.ok(r.warnings.some(w => w.includes('does not equal'))); n++;
 eq(p('Invoice no: X1\nDate: 03/04/2026\nTotal: 10').warnings.length, 1);
 eq(parseDate('31/02/2026'), null); eq(parseDate('2026-02-30'), null); eq(parseDate('1st March 2026').iso, '2026-03-01');
 assert.ok(p('').error); n++;
+// VAT number line after the VAT amount line must not be read as the tax amount
+{ const r = p('Invoice No: T-1\nSubtotal: £100.00\nVAT @ 20%: £20.00\nTotal due: £120.00\nVAT No: GB123456789').fields; eq(r.tax_amount, 20); eq(r.vat_number, 'GB123456789'); eq(r.total, 120); }
 console.log('invoice-parser: ' + n + ' checks passed');
